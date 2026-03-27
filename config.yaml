@@ -1,0 +1,97 @@
+# Hand Tracker Gesture Control Configuration
+
+camera:
+  index: 0
+  width: 640
+  height: 480
+  # FPS requested from camera (actual depends on hardware). No software throttle applied.
+  target_fps: 60
+
+screen:
+  # Trackpad sensitivity — how many pixels of cursor movement per unit of finger movement.
+  # Lower = less sensitive / more control. Higher = faster. Try 1200-2500.
+  sensitivity: 1800
+  # Base smoothing factor for exponential moving average (0.0 = no smoothing, 1.0 = max smoothing)
+  smoothing_factor: 0.75
+
+  # Aim assist — soft cursor stickiness when finger moves slowly (like hovering over a button)
+  aim_assist:
+    enabled: true
+    # Finger velocity (normalized/sec) below which maximum stickiness kicks in
+    stick_velocity: 0.15
+    # Finger velocity above which aim assist fully disengages
+    free_velocity: 0.8
+    # Smoothing factor when aim assist is at maximum (higher = stickier, max 0.99)
+    max_smoothing: 0.95
+
+gestures:
+  cursor:
+    enabled: true
+  left_click:
+    enabled: true
+    # Distance threshold between index tip and thumb tip to register a tap
+    pinch_threshold: 0.05
+    # Minimum time between individual click fires (keeps single click clean)
+    cooldown: 0.15
+    # Time window (seconds) for a second tap to count as double-click
+    double_click_window: 0.35
+  right_click:
+    enabled: true
+    # Distance threshold between middle tip and thumb tip
+    pinch_threshold: 0.05
+    cooldown: 0.3
+  drag:
+    enabled: true
+    # Distance threshold to start/end drag
+    pinch_threshold: 0.05
+    # How long thumb+index must stay together before drag starts (seconds).
+    # Must be longer than double_click_window so taps don't become drags.
+    hold_time: 0.6
+  zoom:
+    enabled: true
+    # Minimum distance change per frame to trigger zoom
+    distance_change_threshold: 0.01
+    # Rate multiplier for zoom speed
+    speed_multiplier: 3.0
+    # Pinch threshold to enter zoom mode
+    pinch_threshold: 0.08
+  scroll:
+    enabled: true
+    # Minimum finger movement (normalized) before scroll triggers — filters jitter
+    dead_zone: 0.005
+    # Scroll speed multiplier — higher = faster scrolling
+    speed: 8.0
+  swipe:
+    enabled: true
+    # Minimum velocity (normalized units per second) to trigger swipe
+    velocity_threshold: 1.5
+    # Minimum distance of swipe gesture (normalized)
+    min_distance: 0.15
+    # Time window for swipe detection (seconds)
+    time_window: 0.3
+  pause:
+    enabled: true
+    # How long (seconds) open palm must be held still to toggle pause
+    hold_time: 0.5
+  desktop_switch:
+    enabled: true
+    # Minimum horizontal velocity (normalized units/sec) to trigger desktop switch
+    velocity_threshold: 0.8
+    # Minimum horizontal distance of palm wave (normalized)
+    min_distance: 0.08
+    # Time window for tracking palm movement (seconds)
+    time_window: 0.5
+    # Cooldown between desktop switches (seconds) to prevent rapid firing
+    cooldown: 0.8
+
+# MediaPipe hand detection settings
+mediapipe:
+  max_num_hands: 2
+  min_detection_confidence: 0.7
+  min_tracking_confidence: 0.6
+
+debug:
+  show_overlay: true
+  show_landmarks: true
+  show_fps: true
+  log_gestures: true
