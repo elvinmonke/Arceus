@@ -30,23 +30,23 @@ gestures:
   left_click:
     enabled: true
     # Distance threshold between index tip and thumb tip to register a tap
-    pinch_threshold: 0.05
+    pinch_threshold: 0.07
     # Minimum time between individual click fires (keeps single click clean)
-    cooldown: 0.15
+    cooldown: 0.08
     # Time window (seconds) for a second tap to count as double-click
-    double_click_window: 0.35
+    double_click_window: 0.4
   right_click:
     enabled: true
     # Distance threshold between middle tip and thumb tip
-    pinch_threshold: 0.05
-    cooldown: 0.3
+    pinch_threshold: 0.07
+    cooldown: 0.2
   drag:
     enabled: true
     # Distance threshold to start/end drag
-    pinch_threshold: 0.05
+    pinch_threshold: 0.07
     # How long thumb+index must stay together before drag starts (seconds).
     # Must be longer than double_click_window so taps don't become drags.
-    hold_time: 0.6
+    hold_time: 0.5
   zoom:
     enabled: true
     # Minimum distance change per frame to trigger zoom

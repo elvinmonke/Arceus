@@ -73,6 +73,16 @@ class GestureRecognizer:
         self._scroll_prev_y = None
         self._scroll_accum = 0.0
 
+        # Hysteresis and grace period for pinch detection
+        self._left_pinch_active = False
+        self._left_pinch_last_seen = 0.0
+        self._right_pinch_active = False
+        self._right_pinch_last_seen = 0.0
+        # Release requires distance > enter_threshold * this factor
+        self._pinch_release_factor = 1.5
+        # Brief dropout tolerance (seconds) — prevents single-frame jitter
+        self._pinch_grace_period = 0.06
+
     def update(self, right_landmarks: list | None, left_landmarks: list | None,
                now: float = None) -> dict:
         """Process landmarks from both hands and return action dict.
@@ -212,13 +222,50 @@ class GestureRecognizer:
                 "swipe_direction": None,
             }
 
-        # --- Thresholds ---
-        right_click_thresh = self.gesture_cfg.get("right_click", {}).get("pinch_threshold", 0.05)
-        drag_thresh = self.gesture_cfg.get("drag", {}).get("pinch_threshold", 0.05)
+        # --- Thresholds with hysteresis ---
+        right_click_thresh = self.gesture_cfg.get("right_click", {}).get("pinch_threshold", 0.07)
+        drag_thresh = self.gesture_cfg.get("drag", {}).get("pinch_threshold", 0.07)
         zoom_thresh = self.gesture_cfg.get("zoom", {}).get("pinch_threshold", 0.08)
 
-        thumb_index_pinching = thumb_index_dist < drag_thresh
-        thumb_middle_pinching = thumb_middle_dist < right_click_thresh
+        # Hysteresis: once a pinch is active, use a wider threshold to release
+        release_factor = self._pinch_release_factor
+        grace = self._pinch_grace_period
+
+        # Left pinch (thumb-index) with hysteresis + grace period
+        if self._left_pinch_active:
+            if thumb_index_dist < drag_thresh * release_factor:
+                thumb_index_pinching = True
+                self._left_pinch_last_seen = now
+            elif now - self._left_pinch_last_seen < grace:
+                thumb_index_pinching = True  # grace period — tolerate brief dropout
+            else:
+                thumb_index_pinching = False
+                self._left_pinch_active = False
+        else:
+            if thumb_index_dist < drag_thresh:
+                thumb_index_pinching = True
+                self._left_pinch_active = True
+                self._left_pinch_last_seen = now
+            else:
+                thumb_index_pinching = False
+
+        # Right pinch (thumb-middle) with hysteresis + grace period
+        if self._right_pinch_active:
+            if thumb_middle_dist < right_click_thresh * release_factor:
+                thumb_middle_pinching = True
+                self._right_pinch_last_seen = now
+            elif now - self._right_pinch_last_seen < grace:
+                thumb_middle_pinching = True
+            else:
+                thumb_middle_pinching = False
+                self._right_pinch_active = False
+        else:
+            if thumb_middle_dist < right_click_thresh:
+                thumb_middle_pinching = True
+                self._right_pinch_active = True
+                self._right_pinch_last_seen = now
+            else:
+                thumb_middle_pinching = False
 
         # Scroll: only index extended, others folded (pointing gesture)
         index_only = (
@@ -710,6 +757,10 @@ class GestureRecognizer:
         self._palm_last_seen = 0.0
         self._scroll_prev_y = None
         self._scroll_accum = 0.0
+        self._left_pinch_active = False
+        self._left_pinch_last_seen = 0.0
+        self._right_pinch_active = False
+        self._right_pinch_last_seen = 0.0
 
     def _reset_transients(self):
         """Reset all transient state when both hands are lost."""
